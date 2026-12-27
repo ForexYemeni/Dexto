@@ -19,14 +19,31 @@ interface Settings {
   privacyContentAr: string
 }
 
+interface FaqItem {
+  q: string
+  a: string
+}
+
 export function LegalView({ type }: { type: 'faq' | 'terms' | 'privacy' }) {
   const { t, locale, isRTL } = useI18n()
-  const [content, setContent] = useState<string>('')
+  // FAQ items and legal text live in SEPARATE state slots. Previously a
+  // single `content` state (typed string) held an array for FAQ and a
+  // string for terms/privacy; switching between the pages briefly rendered
+  // the stale shape (array of {q,a} objects as text, or a string treated
+  // as an array) and crashed the whole page behind the global error
+  // boundary — the intermittent "حدث خطأ. يرجى تحديث الصفحة." screen.
+  const [faqItems, setFaqItems] = useState<FaqItem[]>([])
+  const [textContent, setTextContent] = useState<string>('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
     const loadData = async () => {
+      // Reset on every page/language switch so stale content of the wrong
+      // section/shape is never rendered while the new one loads.
+      setLoading(true)
+      setFaqItems([])
+      setTextContent('')
       try {
         const res = await fetch('/api/settings', { cache: 'no-store' })
         if (!res.ok) throw new Error('Failed')
@@ -34,25 +51,33 @@ export function LegalView({ type }: { type: 'faq' | 'terms' | 'privacy' }) {
         if (cancelled) return
 
         if (type === 'faq') {
-          const raw = locale === 'ar' ? data.faqContentAr : data.faqContent
+          const raw: any = locale === 'ar' ? data.faqContentAr : data.faqContent
           try {
-            const parsed = JSON.parse(raw || '[]')
-            setContent(parsed)
+            const parsed = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw
+            setFaqItems(Array.isArray(parsed) ? parsed : [])
           } catch {
-            setContent([])
+            setFaqItems([])
           }
         } else if (type === 'terms') {
           const text = locale === 'ar' ? data.termsContentAr : data.termsContent
-          setContent(text || (locale === 'ar' ? 'الشروط والأحكام قيد التحديث.' : 'Terms are being updated.'))
+          setTextContent(
+            typeof text === 'string' && text
+              ? text
+              : (locale === 'ar' ? 'الشروط والأحكام قيد التحديث.' : 'Terms are being updated.')
+          )
         } else if (type === 'privacy') {
           const text = locale === 'ar' ? data.privacyContentAr : data.privacyContent
-          setContent(text || (locale === 'ar' ? 'سياسة الخصوصية قيد التحديث.' : 'Privacy policy is being updated.'))
+          setTextContent(
+            typeof text === 'string' && text
+              ? text
+              : (locale === 'ar' ? 'سياسة الخصوصية قيد التحديث.' : 'Privacy policy is being updated.')
+          )
         }
       } catch (e) {
         if (cancelled) return
         // Fallback content
-        if (type === 'faq') setContent([])
-        else setContent(locale === 'ar' ? 'المحتوى قيد التحديث. يرجى المحاولة لاحقاً.' : 'Content is being updated. Please try later.')
+        if (type === 'faq') setFaqItems([])
+        else setTextContent(locale === 'ar' ? 'المحتوى قيد التحديث. يرجى المحاولة لاحقاً.' : 'Content is being updated. Please try later.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -107,7 +132,7 @@ export function LegalView({ type }: { type: 'faq' | 'terms' | 'privacy' }) {
       >
         {type === 'faq' ? (
           <div className="space-y-3">
-            {(content as any[]).map((item, i) => (
+            {faqItems.map((item, i) => (
               <motion.div
                 key={i}
                 initial={{ opacity: 0, x: -20 }}
@@ -125,14 +150,14 @@ export function LegalView({ type }: { type: 'faq' | 'terms' | 'privacy' }) {
                 </p>
               </motion.div>
             ))}
-            {(content as any[]).length === 0 && (
+            {faqItems.length === 0 && (
               <p className="text-center text-sm text-white/40 py-8">{t('noData')}</p>
             )}
           </div>
         ) : (
           <div className="prose prose-invert max-w-none">
             <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">
-              {content || t('noData')}
+              {textContent || t('noData')}
             </p>
           </div>
         )}
