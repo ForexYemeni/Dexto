@@ -3,10 +3,90 @@ import { db } from '@/lib/db'
 import {
   hashPassword, comparePassword, signToken, setAuthCookie,
   generateReferralCode, getCurrentUser, clearAuthCookie,
-  normalizePhone, isValidPhone,
+  normalizePhone, isValidPhone, phoneLookupVariants,
 } from '@/lib/auth'
 import { seedDatabase } from '@/lib/seed'
 import { notifyAdmins } from '@/lib/notify-admins'
+
+/**
+ * Map a raw MongoDB user document (read via $runCommandRaw) to the shape
+ * the rest of this file expects. Legacy documents may be missing fields
+ * (status, balance, …) or store _id instead of id — fill sane defaults so
+ * login never crashes on an old record.
+ */
+function normalizeLegacyUser(doc: any) {
+  if (!doc) return null
+  return {
+    ...doc,
+    id: doc.id ?? (doc._id?.toString?.() ?? doc._id),
+    phone: doc.phone ?? '',
+    email: doc.email ?? null,
+    name: doc.name ?? '',
+    passwordHash: doc.passwordHash ?? '',
+    role: doc.role ?? 'user',
+    // Missing status on legacy docs means the account predates the field —
+    // treat it as active instead of locking the user out as "suspended".
+    status: doc.status ?? 'active',
+    allowedTabs: doc.allowedTabs ?? null,
+    balance: doc.balance ?? 0,
+    totalInvested: doc.totalInvested ?? 0,
+    totalProfit: doc.totalProfit ?? 0,
+    todayProfit: doc.todayProfit ?? 0,
+    monthProfit: doc.monthProfit ?? 0,
+    referralProfit: doc.referralProfit ?? 0,
+    language: doc.language ?? 'ar',
+    theme: doc.theme ?? 'dark',
+    referralCode: doc.referralCode ?? '',
+    avatar: doc.avatar ?? null,
+  }
+}
+
+/**
+ * Find a user by phone trying every known stored format
+ * (canonical "773178684", "+967…" legacy "967773178684", "0773…", …).
+ *
+ * Falls back to a raw MongoDB query when Prisma throws — legacy documents
+ * with phone=null make ANY Prisma read of the users collection fail with
+ * "Error converting field phone…", which previously broke login for
+ * everyone with an opaque 500 error.
+ */
+async function findUserByPhone(phoneInput: string) {
+  const variants = phoneLookupVariants(phoneInput)
+  try {
+    return await db.user.findFirst({ where: { phone: { in: variants } } })
+  } catch (prismaErr) {
+    try {
+      const res: any = await (db as any).$runCommandRaw({
+        find: 'users',
+        filter: { phone: { $in: variants } },
+        limit: 1,
+      })
+      return normalizeLegacyUser(res?.cursor?.firstBatch?.[0])
+    } catch {
+      // Not MongoDB (e.g. local SQLite) or raw query failed — surface the
+      // original Prisma error so the caller can return a clean JSON 500.
+      throw prismaErr
+    }
+  }
+}
+
+/** Find a user by id, with the same raw-MongoDB fallback as findUserByPhone. */
+async function findUserById(userId: string) {
+  try {
+    return await db.user.findUnique({ where: { id: userId } })
+  } catch (prismaErr) {
+    try {
+      const res: any = await (db as any).$runCommandRaw({
+        find: 'users',
+        filter: { _id: userId },
+        limit: 1,
+      })
+      return normalizeLegacyUser(res?.cursor?.firstBatch?.[0])
+    } catch {
+      throw prismaErr
+    }
+  }
+}
 
 // Auto-seed on first request + admin migration (idempotent)
 // NOTE: `seeded` is only set to true on SUCCESS. If the migration throws,
@@ -15,13 +95,30 @@ let seeded = false
 async function ensureSeed() {
   if (seeded) return
   try {
-    const userCount = await db.user.count()
+    // db.user.count() THROWS on legacy databases containing documents with
+    // phone=null (Prisma type conversion). Previously that error skipped
+    // the admin migration entirely — i.e. in exactly the databases that
+    // needed it. Fall back to a raw count, and if even that fails, still
+    // attempt the (idempotent) migration instead of giving up.
+    let userCount: number | null = null
+    try {
+      userCount = await db.user.count()
+    } catch {
+      try {
+        const res: any = await (db as any).$runCommandRaw({ count: 'users' })
+        userCount = res?.n ?? res?.count ?? null
+      } catch {
+        userCount = null
+      }
+    }
+
     if (userCount === 0) {
       // Fresh database — full seed (creates official admin 773178684 / admin123)
       await seedDatabase()
     } else {
-      // Existing database — ensure the official admin account is set up
-      // for phone-based authentication (one-time migration from email→phone).
+      // Existing database (or count unknown because of legacy documents) —
+      // ensure the official admin account is set up for phone-based
+      // authentication (one-time migration from email→phone).
       await migrateAdminToPhone()
     }
     seeded = true
@@ -45,7 +142,65 @@ async function ensureSeed() {
  *
  * This runs on EVERY cold start until migration is complete, then becomes a no-op.
  */
+/**
+ * Raw-MongoDB-first migration. On production (MongoDB) legacy documents
+ * with phone=null make the Prisma version below throw before it can fix
+ * anything — leaving the admin with no phone-based login at all. Reading
+ * and updating via $runCommandRaw bypasses Prisma's type validation.
+ * On non-MongoDB databases (local SQLite) the raw commands throw and we
+ * fall through to the Prisma implementation.
+ */
 async function migrateAdminToPhone() {
+  try {
+    const dbRaw = db as any
+    const officialRes: any = await dbRaw.$runCommandRaw({
+      find: 'users',
+      filter: { phone: '773178684' },
+      projection: { _id: 1 },
+      limit: 1,
+    })
+    if (officialRes?.cursor?.firstBatch?.[0]) return // already migrated
+
+    const adminRes: any = await dbRaw.$runCommandRaw({
+      find: 'users',
+      filter: { role: 'admin' },
+      projection: { _id: 1, phone: 1 },
+      limit: 1,
+    })
+    const admin = adminRes?.cursor?.firstBatch?.[0]
+
+    if (!admin) {
+      // No admin at all — create the official one (Prisma insert of a fresh
+      // document is safe; it does not read legacy documents).
+      await migrateAdminToPhonePrisma()
+      return
+    }
+
+    if (!admin.phone || admin.phone === '') {
+      const passwordHash = await hashPassword('admin123')
+      await dbRaw.$runCommandRaw({
+        update: 'users',
+        updates: [
+          {
+            q: { _id: admin._id },
+            u: { $set: { phone: '773178684', passwordHash, status: 'active' } },
+          },
+        ],
+      })
+      console.log('[migration] Migrated legacy admin to phone=773178684 password=admin123 (raw)')
+      return
+    }
+
+    // Admin has a custom phone — leave it alone (intentional customization).
+    return
+  } catch (e) {
+    // Raw path unavailable (SQLite) or failed — fall back to Prisma version.
+    console.error('migrateAdminToPhone raw path failed, falling back to Prisma:', e)
+    await migrateAdminToPhonePrisma()
+  }
+}
+
+async function migrateAdminToPhonePrisma() {
   try {
     // Rule 1: official admin already exists?
     // Use findFirst (not findUnique) because MongoDB may not have a unique
@@ -216,15 +371,27 @@ async function forceResetOfficialAdmin() {
 // POST /api/auth
 export async function POST(req: NextRequest) {
   await ensureSeed()
-  const body = await req.json()
-  const { action } = body
+  let body: any
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: 'missing_fields' }, { status: 400 })
+  }
+  const { action } = body || {}
 
-  if (action === 'login') {
-    return login(req, body)
-  } else if (action === 'register') {
-    return register(req, body)
-  } else if (action === 'logout') {
-    return logout()
+  try {
+    if (action === 'login') {
+      return await login(req, body)
+    } else if (action === 'register') {
+      return await register(req, body)
+    } else if (action === 'logout') {
+      return logout()
+    }
+  } catch (e) {
+    // Never leak an HTML 500 page — the client calls res.json() on this
+    // endpoint and an HTML error page makes the failure invisible/confusing.
+    console.error('[auth] POST failed:', e)
+    return NextResponse.json({ error: 'server_error' }, { status: 500 })
   }
 
   return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
@@ -238,7 +405,16 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'not_authenticated' }, { status: 401 })
   }
 
-  const user = await db.user.findUnique({ where: { id: payload.userId } })
+  let user: any
+  try {
+    // Raw fallback included: if Prisma throws on a legacy document, the
+    // old code returned an HTML 500 here and the app bounced a perfectly
+    // logged-in user back to the login screen on every page load.
+    user = await findUserById(payload.userId)
+  } catch (e) {
+    console.error('[auth] GET current user failed:', e)
+    return NextResponse.json({ error: 'server_error' }, { status: 500 })
+  }
   if (!user) {
     return NextResponse.json({ error: 'not_found' }, { status: 404 })
   }
@@ -274,14 +450,27 @@ async function login(req: NextRequest, body: any) {
   if (!phone || !password) {
     return NextResponse.json({ error: 'missing_fields' }, { status: 400 })
   }
+  // Passwords must reach bcrypt as strings (a numeric JSON value would
+  // otherwise throw inside compare and could surface as a 500).
+  const passwordStr = String(password)
 
   const normalizedPhone = normalizePhone(phone)
   if (!isValidPhone(normalizedPhone)) {
     return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 })
   }
 
-  // Use findFirst (not findUnique) — MongoDB may not have a unique index on `phone`.
-  const user = await db.user.findFirst({ where: { phone: normalizedPhone } })
+  // Try every known stored format of this number (canonical, +967 legacy,
+  // leading-zero legacy) so existing accounts keep working regardless of
+  // which format was used at registration. Raw-Mongo fallback inside
+  // findUserByPhone keeps login working on legacy databases where Prisma
+  // reads throw on documents with phone=null.
+  let user: any
+  try {
+    user = await findUserByPhone(normalizedPhone)
+  } catch (e) {
+    console.error('[login] User lookup failed:', e)
+    return NextResponse.json({ error: 'server_error' }, { status: 500 })
+  }
 
   // NOTE: We intentionally do NOT have a "force reset" fallback here.
   // Previously, if login with 773178684 failed, we would force-reset the
@@ -293,11 +482,13 @@ async function login(req: NextRequest, body: any) {
     return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 })
   }
 
-  if (user.status !== 'active') {
+  // Legacy documents may have no status field at all — treat missing as
+  // active; only an explicit non-active status (suspended/deleted) blocks.
+  if (user.status && user.status !== 'active') {
     return NextResponse.json({ error: 'account_suspended' }, { status: 403 })
   }
 
-  const valid = await comparePassword(password, user.passwordHash)
+  const valid = await comparePassword(passwordStr, user.passwordHash)
   if (!valid) {
     return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 })
   }
@@ -385,7 +576,8 @@ async function register(req: NextRequest, body: any) {
   if (!agreeToTerms) {
     return NextResponse.json({ error: 'must_agree_terms' }, { status: 400 })
   }
-  if (password.length < 6) {
+  const passwordStr = String(password)
+  if (passwordStr.length < 6) {
     return NextResponse.json({ error: 'password_too_short' }, { status: 400 })
   }
 
@@ -394,8 +586,16 @@ async function register(req: NextRequest, body: any) {
     return NextResponse.json({ error: 'invalid_phone' }, { status: 400 })
   }
 
-  // Use findFirst (not findUnique) — MongoDB may not have a unique index on `phone`.
-  const existing = await db.user.findFirst({ where: { phone: normalizedPhone } })
+  // Check every stored format of this number — otherwise the same person
+  // could register twice ("773…" and "+967773…") and then not know which
+  // account/format to log in with.
+  let existing: any
+  try {
+    existing = await findUserByPhone(normalizedPhone)
+  } catch (e) {
+    console.error('[register] User lookup failed:', e)
+    return NextResponse.json({ error: 'server_error' }, { status: 500 })
+  }
   if (existing) {
     return NextResponse.json({ error: 'phone_exists' }, { status: 409 })
   }
@@ -408,7 +608,7 @@ async function register(req: NextRequest, body: any) {
     }
   }
 
-  const passwordHash = await hashPassword(password)
+  const passwordHash = await hashPassword(passwordStr)
   const newReferralCode = generateReferralCode(name)
 
   // Generate a unique placeholder email to satisfy the legacy unique index

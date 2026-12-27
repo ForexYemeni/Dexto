@@ -18,7 +18,15 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export async function comparePassword(password: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(password, hash)
+  // Guard against missing/invalid hashes (legacy users may have null/empty
+  // passwordHash). bcrypt.compare throws on null/undefined — return false
+  // instead of crashing the login request with a 500 error.
+  if (!hash || typeof hash !== 'string') return false
+  try {
+    return await bcrypt.compare(password, hash)
+  } catch {
+    return false
+  }
 }
 
 export function signToken(payload: JwtPayload): string {
@@ -68,18 +76,72 @@ export function generateReferralCode(name: string): string {
   return `${base}${random}`
 }
 
+const ARABIC_INDIC_DIGITS = '٠١٢٣٤٥٦٧٨٩' // ٠١٢٣… (U+0660–U+0669)
+const EXTENDED_ARABIC_INDIC_DIGITS = '۰۱۲۳۴۵۶۷۸۹' // ۰۱۲۳… (U+06F0–U+06F9)
+
 /**
- * Normalize a phone number for storage/lookup.
- * Strips everything except digits, so "777 123 456" and "+967 777 123 456" both become "967777123456".
- * Returns the digit-only string.
+ * Convert Arabic-Indic (٠١٢٣) and Extended Arabic-Indic (۰۱۲۳) digits to
+ * Western digits (0123). Arabic keyboards often produce these characters,
+ * and `/\d/` in JavaScript only matches ASCII 0-9 — so a phone typed with
+ * an Arabic keyboard would otherwise be stripped to an empty string and
+ * login would always fail with "invalid credentials".
+ */
+export function toEnglishDigits(input: string): string {
+  return (input || '')
+    .replace(/[٠-٩]/g, (d) => String(ARABIC_INDIC_DIGITS.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String(EXTENDED_ARABIC_INDIC_DIGITS.indexOf(d)))
+}
+
+/**
+ * Normalize a phone number to its canonical stored form.
+ *
+ * All of the following Yemeni formats map to the same canonical number
+ * (e.g. "773178684"):
+ *   "773178684" · "+967773178684" · "967773178684" · "00967773178684"
+ *   "0773178684" · "٧٧٣١٧٨٦٨٤" (Arabic digits) · "773 178 684"
+ *
+ * Previously this only stripped non-digits, so "+967773178684" became
+ * "967773178684" and never matched the stored "773178684" — a very common
+ * cause of login failure.
  */
 export function normalizePhone(input: string): string {
-  return (input || '').replace(/[^\d]/g, '')
+  let digits = toEnglishDigits(input || '').replace(/[^\d]/g, '')
+
+  if (digits.startsWith('00967') && digits.length === 14) {
+    // International format with 00 prefix: 00967 + 9-digit number
+    digits = digits.slice(5)
+  } else if (digits.startsWith('967') && digits.length === 12) {
+    // International format with country code: 967 + 9-digit number
+    digits = digits.slice(3)
+  } else if (digits.startsWith('0') && digits.length === 10) {
+    // Local format with trunk zero: 0 + 9-digit number
+    digits = digits.slice(1)
+  }
+
+  return digits
+}
+
+/**
+ * All stored forms a phone number might legitimately be found under.
+ * Used for LOOKUP (login / duplicate checks) so accounts created before
+ * canonical normalization existed (e.g. stored as "967773178684" or
+ * "0773178684") can still sign in. New accounts are stored canonically
+ * via normalizePhone().
+ */
+export function phoneLookupVariants(input: string): string[] {
+  const canonical = normalizePhone(input)
+  const raw = toEnglishDigits(input || '').replace(/[^\d]/g, '')
+  const variants = [canonical, raw]
+  if (canonical.length === 9) {
+    variants.push(`967${canonical}`, `0${canonical}`)
+  }
+  return [...new Set(variants.filter(Boolean))]
 }
 
 /**
  * Validate that a phone number looks reasonable.
- * Accepts 6-15 digits (no leading +, no spaces).
+ * Accepts 6-15 digits after normalization (Arabic digits and country
+ * codes are handled by normalizePhone first).
  */
 export function isValidPhone(input: string): boolean {
   const digits = normalizePhone(input)

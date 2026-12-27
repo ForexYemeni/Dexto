@@ -1,17 +1,46 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { Resend } from 'resend'
+import { phoneLookupVariants } from '@/lib/auth'
 
 // POST /api/auth/forgot-password
+// Accounts are phone-based now, so accept `phone` (preferred) as well as
+// the legacy `email`. Previously the login screen sent the phone number
+// as `email`, the lookup never matched, and password reset silently did
+// nothing for phone users — leaving locked-out users with no recovery.
 export async function POST(req: NextRequest) {
-  const { email } = await req.json()
+  const { email, phone } = await req.json().catch(() => ({} as any))
+  const identifier = String(phone || email || '').trim()
 
-  if (!email) {
+  if (!identifier) {
     return NextResponse.json({ error: 'email_required' }, { status: 400 })
   }
 
   try {
-    const user = await db.user.findUnique({ where: { email: email.toLowerCase() } })
+    let user: any = null
+    const looksLikeEmail = identifier.includes('@')
+
+    if (looksLikeEmail && !phone) {
+      user = await db.user.findUnique({ where: { email: identifier.toLowerCase() } })
+    } else {
+      // Phone lookup across every stored format (+ raw fallback for
+      // legacy databases where Prisma reads throw on phone=null docs).
+      const variants = phoneLookupVariants(identifier)
+      try {
+        user = await db.user.findFirst({ where: { phone: { in: variants } } })
+      } catch {
+        const res: any = await (db as any).$runCommandRaw({
+          find: 'users',
+          filter: { phone: { $in: variants } },
+          limit: 1,
+        }).catch(() => null)
+        user = res?.cursor?.firstBatch?.[0] ?? null
+      }
+      // The user may have typed their real email into the phone field.
+      if (!user && looksLikeEmail) {
+        user = await db.user.findUnique({ where: { email: identifier.toLowerCase() } }).catch(() => null)
+      }
+    }
 
     // For security: always return success (don't reveal if email exists)
     if (!user) {
@@ -25,14 +54,37 @@ export async function POST(req: NextRequest) {
     const token = Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)
     const expires = new Date(Date.now() + 60 * 60 * 1000) // 1 hour
 
-    // Save token to user
-    await db.user.update({
-      where: { id: user.id },
-      data: {
-        passwordResetToken: token,
-        passwordResetExpires: expires,
-      },
-    })
+    // Save token to user (raw fallback for legacy documents Prisma can't update)
+    try {
+      await db.user.update({
+        where: { id: user.id },
+        data: {
+          passwordResetToken: token,
+          passwordResetExpires: expires,
+        },
+      })
+    } catch {
+      await (db as any).$runCommandRaw({
+        update: 'users',
+        updates: [
+          {
+            q: { _id: user._id ?? user.id },
+            u: {
+              $set: {
+                passwordResetToken: token,
+                passwordResetExpires: { $date: expires.toISOString() },
+              },
+            },
+          },
+        ],
+      })
+    }
+
+    // Phone-only accounts have a placeholder @dexto.local email that cannot
+    // receive mail. Only attempt delivery to a real address; otherwise the
+    // reset URL is returned in the response (existing fallback behavior).
+    const destEmail =
+      user.email && !String(user.email).endsWith('@dexto.local') ? user.email : null
 
     const resetUrl = `${req.nextUrl.origin}/?reset=${token}`
 
@@ -42,7 +94,7 @@ export async function POST(req: NextRequest) {
     // Try Resend first (professional email service)
     const resendApiKey = process.env.RESEND_API_KEY
 
-    if (resendApiKey) {
+    if (resendApiKey && destEmail) {
       try {
         const resend = new Resend(resendApiKey)
 
@@ -83,7 +135,7 @@ export async function POST(req: NextRequest) {
 
         const { data: resendData, error: resendError } = await resend.emails.send({
           from: 'Dexto Platform <onboarding@resend.dev>',
-          to: [user.email],
+          to: [destEmail],
           subject: 'Dexto - إعادة تعيين كلمة المرور',
           html: htmlContent,
         })
@@ -101,7 +153,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Fallback: Try Google Script if Resend failed
-    if (!emailSent) {
+    if (!emailSent && destEmail) {
       const settings = await db.systemSetting.findFirst()
       const googleScriptUrl = settings?.googleScriptUrl || ''
 
@@ -114,7 +166,7 @@ export async function POST(req: NextRequest) {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
-              email: user.email,
+              email: destEmail,
               subject,
               body,
             }),
