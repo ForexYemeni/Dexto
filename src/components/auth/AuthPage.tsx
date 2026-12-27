@@ -269,14 +269,16 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-purple-950">
+    <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-[#070605]">
       {/* Animated background mesh */}
-      <div className="absolute inset-0 gradient-mesh opacity-60" />
+      <div className="absolute inset-0 gradient-mesh opacity-80" />
       <div className="absolute inset-0">
-        <div className="absolute top-0 -left-40 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-0 -right-40 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }} />
-        <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-0 -left-40 w-[28rem] h-[28rem] bg-[#D4AF37]/[0.13] rounded-full blur-3xl animate-drift" />
+        <div className="absolute bottom-0 -right-40 w-96 h-96 bg-[#A97E22]/[0.11] rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-[#E9CE7A]/[0.08] rounded-full blur-3xl animate-drift" style={{ animationDelay: '2s' }} />
       </div>
+      {/* Vignette */}
+      <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgba(0,0,0,0.55) 100%)' }} />
 
       {/* Top controls */}
       <div className="absolute top-4 right-4 z-20 flex gap-2">
@@ -310,18 +312,19 @@ export default function AuthPage() {
         className="relative z-10 w-full max-w-md"
         dir={isRTL ? 'rtl' : 'ltr'}
       >
-        <div className="glass-strong rounded-3xl p-8 shadow-2xl shadow-blue-500/10">
+        <div className="lux-card rounded-[28px] p-8 sm:p-10">
           {/* Logo & branding */}
           <div className="text-center mb-8">
             <motion.div
               initial={{ scale: 0, rotate: -180 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: 'spring', duration: 1 }}
-              className="inline-flex items-center justify-center w-20 h-20 mb-4 rounded-2xl bg-gradient-to-br from-blue-500 via-purple-500 to-amber-500 glow-electric"
+              className="inline-flex items-center justify-center w-20 h-20 mb-5 rounded-[22px] bg-gradient-to-br from-[#F3E29F] via-[#D4AF37] to-[#8A641B] glow-gold ring-1 ring-white/30"
             >
               <img src="/icon-192.png" alt="Dexto" className="w-12 h-12 rounded-2xl" />
             </motion.div>
-            <h1 className="text-2xl font-bold text-white mb-1">
+            <p className="font-display text-[11px] font-extrabold tracking-[0.5em] text-shine-gold mb-3 ps-2" dir="ltr">DEXTO</p>
+            <h1 className="text-2xl font-bold text-[#F4EDDD] mb-1.5">
               {mode === 'login' && t('welcomeBack')}
               {mode === 'register' && t('joinNow')}
               {mode === 'forgot' && t('resetPassword')}
@@ -333,6 +336,9 @@ export default function AuthPage() {
               {mode === 'forgot' && t('resetPasswordDesc')}
               {mode === 'reset' && (locale === 'ar' ? 'أدخل كلمة المرور الجديدة' : 'Enter your new password')}
             </p>
+            <div className="lux-ornament mt-6 max-w-[230px] mx-auto">
+              <span className="lux-diamond" />
+            </div>
           </div>
 
           {/* Form */}
@@ -377,7 +383,7 @@ export default function AuthPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className={`absolute top-1/2 -translate-y-1/2 ${isRTL ? 'left-3' : 'right-3'} text-white/40 hover:text-white/80 transition-colors`}
+                  className={`absolute top-1/2 -translate-y-1/2 ${isRTL ? 'left-3.5' : 'right-3.5'} text-[#A79B83] hover:text-[#E9CE7A] transition-colors`}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -402,8 +408,8 @@ export default function AuthPage() {
                       onChange={(e) => setForm({ ...form, agreeToTerms: e.target.checked })}
                       className="sr-only peer"
                     />
-                    <div className={`w-5 h-5 rounded-md border-2 transition-all flex items-center justify-center ${form.agreeToTerms ? 'bg-blue-500 border-blue-500' : 'border-white/30 group-hover:border-white/50'}`}>
-                      {form.agreeToTerms && <CheckCircle2 className="w-full h-full text-white p-0.5" />}
+                    <div className={`w-5 h-5 rounded-md border-2 transition-all flex items-center justify-center ${form.agreeToTerms ? 'bg-gradient-to-br from-[#E9CE7A] to-[#B08D2E] border-[#D4AF37] shadow-[0_0_12px_rgba(212,175,55,0.45)]' : 'border-white/30 group-hover:border-[#D4AF37]/60'}`}>
+                      {form.agreeToTerms && <CheckCircle2 className="w-full h-full text-[#221A08] p-0.5" />}
                     </div>
                   </div>
                   <span className="text-xs text-white/70">
@@ -435,7 +441,7 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 via-blue-600 to-purple-600 text-white font-semibold shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="btn-gold w-full py-4 rounded-2xl text-[15px] font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />

@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#3B82F6",
+  themeColor: "#0B0A08",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -61,6 +61,13 @@ export default function RootLayout({
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.json" />
+        {/* Luxury type system: IBM Plex Sans Arabic (Arabic) + Manrope (Latin/digits) */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -69,7 +76,7 @@ export default function RootLayout({
         <meta name="msapplication-TileColor" content="#0a0a1a" />
         <meta name="msapplication-tap-highlight" content="no" />
       </head>
-      <body className="antialiased bg-background text-foreground" style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
+      <body className="antialiased bg-background text-foreground font-sans">
         {children}
       </body>
     </html>

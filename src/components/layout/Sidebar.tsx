@@ -138,7 +138,7 @@ export function Sidebar() {
         {/* Logo */}
         <div className="p-6 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-purple-500 to-amber-500 flex items-center justify-center glow-electric shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F3E29F] via-[#D4AF37] to-[#8A641B] flex items-center justify-center glow-gold ring-1 ring-white/25 shrink-0">
               <img src="/icon-192.png" alt="Dexto" className="w-8 h-8 rounded-lg" />
             </div>
             <div className="flex-1 min-w-0">
@@ -162,7 +162,8 @@ export function Sidebar() {
         {!isAdmin && user && (
           <div className="p-4">
             <div className="glass rounded-2xl p-4 relative overflow-hidden">
-              <div className="absolute -right-6 -top-6 w-20 h-20 bg-blue-500/20 rounded-full blur-2xl" />
+              <div className="absolute -right-6 -top-6 w-20 h-20 bg-[#D4AF37]/15 rounded-full blur-2xl" />
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#D4AF37]/40 to-transparent" />
               <p className="text-[10px] text-white/60 mb-1">{t('balance')}</p>
               <p className="text-2xl font-bold gradient-text-electric tabular-nums">
                 {formatCurrency(user.balance, locale)}

@@ -22,8 +22,8 @@ export function Field({
 }) {
   return (
     <div>
-      <div className="relative">
-        <div className={`absolute top-1/2 -translate-y-1/2 ${isRTL ? 'right-3' : 'left-3'} text-white/40`}>
+      <div className="relative group">
+        <div className={`absolute top-1/2 -translate-y-1/2 ${isRTL ? 'right-3.5' : 'left-3.5'} text-[#E9CE7A]/50 group-focus-within:text-[#E9CE7A] transition-colors duration-300 pointer-events-none`}>
           {icon}
         </div>
         <input
@@ -31,10 +31,10 @@ export function Field({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-full bg-white/5 border ${error ? 'border-red-500/50' : 'border-white/10'} rounded-xl py-3.5 ${isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4'} text-white placeholder:text-white/40 focus:outline-none focus:border-blue-500/50 focus:bg-white/10 transition-all`}
+          className={`w-full bg-white/[0.04] backdrop-blur-md border ${error ? 'border-red-500/60' : 'border-[#D4AF37]/20 group-hover:border-[#D4AF37]/35'} rounded-2xl py-3.5 ${isRTL ? 'pr-11 pl-4' : 'pl-11 pr-4'} text-[#F4EDDD] placeholder:text-[#A79B83]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] focus:outline-none focus:border-[#D4AF37]/70 focus:bg-[#D4AF37]/[0.06] focus:ring-4 focus:ring-[#D4AF37]/15 transition-all duration-300`}
         />
       </div>
-      {error && <p className="text-xs text-red-400 mt-1">{error}</p>}
+      {error && <p className="text-xs text-red-400 mt-1.5">{error}</p>}
     </div>
   )
 }
