@@ -8,6 +8,20 @@ import { Eye, EyeOff, Phone, Lock, User, Gift, ShieldCheck, Sparkles, TrendingUp
 import { useToast } from '@/hooks/use-toast'
 import { Field } from '@/components/shared/Field'
 
+/**
+ * Arabic keyboards produce Arabic-Indic digits (٠١٢٣…) which JS `\d` does
+ * not match — without converting them first, a correctly-typed Yemeni
+ * phone number looks "invalid" (or empty) and login always fails.
+ * Mirrors toEnglishDigits() in src/lib/auth.ts.
+ */
+function toEnglishDigitsClient(input: string): string {
+  const arabicIndic = '٠١٢٣٤٥٦٧٨٩'
+  const extendedArabicIndic = '۰۱۲۳۴۵۶۷۸۹'
+  return (input || '')
+    .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String(extendedArabicIndic.indexOf(d)))
+}
+
 export default function AuthPage() {
   const { t, locale, toggleLocale, isRTL } = useI18n()
   const theme = useUIStore((s) => s.theme)
@@ -68,8 +82,12 @@ export default function AuthPage() {
       if (!form.phone) e.phone = t('phone')
       if (!form.agreeToTerms) e.agreeToTerms = t('mustAgreeTerms')
       if (form.password.length < 6) e.password = t('error')
-      // Validate phone: 6-15 digits after stripping non-digits
-      const digits = (form.phone || '').replace(/[^0-9]/g, '')
+    }
+    if (mode === 'login' || mode === 'register') {
+      // Validate phone: 6-15 digits after stripping non-digits.
+      // Convert Arabic-Indic digits first, otherwise a phone typed with an
+      // Arabic keyboard (٧٧٣١٧٨٦٨٤) is stripped to "" and wrongly rejected.
+      const digits = toEnglishDigitsClient(form.phone || '').replace(/[^0-9]/g, '')
       if (form.phone && !/^\d{6,15}$/.test(digits)) e.phone = t('invalidPhone')
     }
     if (mode === 'reset') {
@@ -86,12 +104,15 @@ export default function AuthPage() {
 
     setLoading(true)
     try {
-      // Handle forgot password (legacy email-based; phone users should contact admin)
+      // Handle forgot password. The field holds a PHONE number for almost
+      // all users now, so send it as `phone` too — the server looks the
+      // account up by phone (with every stored format) instead of treating
+      // the number as an email address that will never match.
       if (mode === 'forgot') {
         const res = await fetch('/api/auth/forgot-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: form.phone }),
+          body: JSON.stringify({ phone: form.phone, email: form.phone }),
         })
         const data = await res.json()
 
@@ -204,6 +225,7 @@ export default function AuthPage() {
         else if (errorKey === 'missing_fields') msg = t('error')
         else if (errorKey === 'account_suspended') msg = t('accessDenied')
         else if (errorKey === 'password_too_short') msg = t('error')
+        else if (errorKey === 'server_error') msg = t('loginFailed')
         else if (errorKey === 'invalid_referral_code') msg = t('error')
         else if (errorKey === 'email_exists') msg = t('phoneExists') // legacy fallback
 
