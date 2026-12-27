@@ -14,14 +14,14 @@ export function AdminLogs() {
       <div className="flex gap-2">
         <button
           onClick={() => setTab('activity')}
-          className={`flex-1 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 ${tab === 'activity' ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : 'glass text-white/60'}`}
+          className={`flex-1 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 ${tab === 'activity' ? 'btn-gold text-white' : 'glass text-white/60'}`}
         >
           <Activity className="w-4 h-4" />
           {t('activityLog')}
         </button>
         <button
           onClick={() => setTab('security')}
-          className={`flex-1 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 ${tab === 'security' ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : 'glass text-white/60'}`}
+          className={`flex-1 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 ${tab === 'security' ? 'btn-gold text-white' : 'glass text-white/60'}`}
         >
           <ShieldCheck className="w-4 h-4" />
           {t('securityLogs')}
@@ -53,7 +53,7 @@ function LogsList({ section }: { section: string }) {
   }, [section])
 
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="lux-card premium-card rounded-2xl p-4">
       {logs === null ? (
         <div className="p-8 text-center text-white/40">Loading...</div>
       ) : logs.length === 0 ? (

@@ -107,21 +107,21 @@ export function AdminUsers() {
   return (
     <div className="space-y-4" dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Search & filters */}
-      <div className="glass rounded-2xl p-4 flex flex-col md:flex-row gap-3">
+      <div className="lux-card premium-card rounded-2xl p-4 flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute top-1/2 -translate-y-1/2 left-3 w-4 h-4 text-white/40" />
+          <Search className="absolute top-1/2 -translate-y-1/2 left-3 w-4 h-4 text-[#D4AF37]/60" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={locale === 'ar' ? 'بحث بالاسم أو البريد...' : 'Search by name or email...'}
-            className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+            className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 pl-10 pr-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+          className="bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
         >
           <option value="all" className="bg-slate-900">{t('all')}</option>
           <option value="active" className="bg-slate-900">{t('active')}</option>
@@ -130,11 +130,11 @@ export function AdminUsers() {
       </div>
 
       {/* Users table */}
-      <div className="glass rounded-2xl overflow-hidden">
+      <div className="lux-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-white/60 text-xs">
+              <tr className="border-b border-[#D4AF37]/15 bg-[#D4AF37]/[0.04] text-[#A79B83] text-xs">
                 <th className="p-3 text-start font-medium">{t('name')}</th>
                 <th className="p-3 text-start font-medium hidden md:table-cell">{t('balance')}</th>
                 <th className="p-3 text-start font-medium hidden lg:table-cell">{t('totalInvestment')}</th>
@@ -149,10 +149,10 @@ export function AdminUsers() {
                 <tr><td colSpan={5} className="p-8 text-center text-white/40">{t('noData')}</td></tr>
               ) : (
                 users.map((u) => (
-                  <tr key={u.id} className="border-b border-white/5 hover:bg-white/5">
+                  <tr key={u.id} className="border-b border-white/5 hover:bg-[#D4AF37]/[0.05]">
                     <td className="p-3">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold">
+                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#E9CE7A] to-[#A97E22] flex items-center justify-center text-white text-xs font-bold">
                           {u.name.charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -168,10 +168,10 @@ export function AdminUsers() {
                       <p className="text-xs text-white tabular-nums">{formatCurrency(u.totalInvested, locale)}</p>
                     </td>
                     <td className="p-3">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full ${
-                        u.status === 'active' ? 'bg-green-500/20 text-green-400' :
-                        u.status === 'suspended' ? 'bg-red-500/20 text-red-400' :
-                        'bg-gray-500/20 text-gray-400'
+                      <span className={`text-[10px] font-semibold px-2.5 py-1 rounded-full ${
+                        u.status === 'active' ? 'bg-green-500/15 text-green-300 ring-1 ring-green-400/30' :
+                        u.status === 'suspended' ? 'bg-red-500/15 text-red-300 ring-1 ring-red-400/30' :
+                        'bg-white/10 text-white/60 ring-1 ring-white/15'
                       }`}>
                         {u.status === 'active' ? t('active') : u.status === 'suspended' ? (locale === 'ar' ? 'موقوف' : 'Suspended') : u.status}
                       </span>
@@ -234,7 +234,7 @@ export function AdminUsers() {
               animate={{ scale: 1 }}
               exit={{ scale: 0.9 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-strong rounded-2xl p-6 w-full max-w-md"
+              className="lux-card rounded-2xl p-6 w-full max-w-md"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-white">{t('editBalance')}</h3>
@@ -256,7 +256,7 @@ export function AdminUsers() {
                     type="number"
                     value={adjustAmount || ''}
                     onChange={(e) => setAdjustAmount(Number(e.target.value))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-white text-lg font-bold focus:outline-none focus:border-blue-500/50"
+                    className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-3 px-4 text-white text-lg font-bold focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
                   />
                 </div>
                 <div>
@@ -265,12 +265,12 @@ export function AdminUsers() {
                     type="text"
                     value={adjustReason}
                     onChange={(e) => setAdjustReason(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+                    className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
                   />
                 </div>
                 <button
                   onClick={handleAdjustBalance}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold hover:scale-[1.02] transition-transform"
+                  className="w-full py-3 rounded-xl btn-gold text-white font-semibold hover:scale-[1.02] transition-transform"
                 >
                   {t('save')}
                 </button>
@@ -294,7 +294,7 @@ export function AdminUsers() {
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.9, y: 20 }}
                 onClick={(e) => e.stopPropagation()}
-                className="glass-strong rounded-3xl p-6 w-full max-w-md border border-red-500/30"
+                className="lux-card rounded-3xl p-6 w-full max-w-md border border-red-500/30"
               >
                 {/* Warning icon */}
                 <div className="flex justify-center mb-4">
@@ -314,7 +314,7 @@ export function AdminUsers() {
 
                 {/* User info card */}
                 <div className="glass rounded-xl p-3 mb-5 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#E9CE7A] to-[#A97E22] flex items-center justify-center text-white text-sm font-bold">
                     {deletingUser.name?.charAt(0).toUpperCase() || 'U'}
                   </div>
                   <div className="flex-1 min-w-0">

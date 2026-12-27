@@ -66,7 +66,7 @@ export function AdminPlans() {
       durationHours: Number(cleanPlan.durationHours) || 24,
       totalDays: Number(cleanPlan.totalDays) || 7,
       minWithdrawal: Number(cleanPlan.minWithdrawal) || 10,
-      color: cleanPlan.color || '#3B82F6',
+      color: cleanPlan.color || '#C9A227',
       icon: cleanPlan.icon || 'pickaxe',
       isActive: cleanPlan.isActive !== undefined ? cleanPlan.isActive : true,
       sortOrder: Number(cleanPlan.sortOrder) || 0,
@@ -93,7 +93,7 @@ export function AdminPlans() {
         <h2 className="text-lg font-bold text-white">{t('miningManagement')}</h2>
         <button
           onClick={() => { setEditing(null); setShowModal(true) }}
-          className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold flex items-center gap-2 hover:scale-105 transition-transform"
+          className="px-4 py-2 rounded-xl btn-gold text-white text-sm font-semibold flex items-center gap-2 hover:scale-105 transition-transform"
         >
           <Plus className="w-4 h-4" />
           {t('addPlan')}
@@ -102,7 +102,7 @@ export function AdminPlans() {
 
       {/* Plans grid */}
       {loading ? (
-        <div className="h-64 glass rounded-2xl animate-pulse" />
+        <div className="h-64 lux-card premium-card rounded-2xl animate-pulse" />
       ) : (
         <div className="grid md:grid-cols-2 gap-4">
           {plans.map((plan) => (
@@ -110,7 +110,7 @@ export function AdminPlans() {
               key={plan.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass rounded-2xl p-5 relative overflow-hidden"
+              className="lux-card premium-card rounded-2xl p-5 relative overflow-hidden"
               style={{ borderColor: `${plan.color}40` }}
             >
               <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full blur-3xl opacity-20" style={{ background: plan.color }} />
@@ -133,7 +133,7 @@ export function AdminPlans() {
                 <div className="grid grid-cols-2 gap-2 mb-3 text-xs">
                   <div>
                     <p className="text-white/40">{locale === 'ar' ? 'مبلغ الاستثمار' : 'Investment Amount'}</p>
-                    <p className="text-white font-bold">{formatCurrency(plan.fixedAmount || 50, locale)} USDT</p>
+                    <p className="text-sm font-extrabold gradient-text-gold tabular-nums">{formatCurrency(plan.fixedAmount || 50, locale)} USDT</p>
                   </div>
                   <div>
                     <p className="text-white/40">{locale === 'ar' ? 'الحد الأدنى للسحب' : 'Min Withdrawal'}</p>
@@ -193,7 +193,7 @@ function PlanModal({ plan, onClose, onSave }: { plan: any | null; onClose: () =>
     name: '', nameAr: '', description: '', descriptionAr: '',
     fixedAmount: 50, dailyProfitRate: 0.02, durationHours: 24, totalDays: 7,
     minWithdrawal: 10,
-    color: '#3B82F6', icon: 'pickaxe', isActive: true, sortOrder: 1,
+    color: '#C9A227', icon: 'pickaxe', isActive: true, sortOrder: 1,
   })
 
   return (
@@ -209,7 +209,7 @@ function PlanModal({ plan, onClose, onSave }: { plan: any | null; onClose: () =>
         animate={{ scale: 1 }}
         exit={{ scale: 0.9 }}
         onClick={(e) => e.stopPropagation()}
-        className="glass-strong rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scroll"
+        className="lux-card rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scroll"
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold text-white">{plan ? t('editPlan') : t('addPlan')}</h3>
@@ -232,7 +232,7 @@ function PlanModal({ plan, onClose, onSave }: { plan: any | null; onClose: () =>
             <select
               value={form.icon}
               onChange={(e) => setForm({ ...form, icon: e.target.value })}
-              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm"
+              className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm"
             >
               <option value="pickaxe" className="bg-slate-900">Pickaxe</option>
               <option value="silver" className="bg-slate-900">Award (Silver)</option>
@@ -246,7 +246,7 @@ function PlanModal({ plan, onClose, onSave }: { plan: any | null; onClose: () =>
           <button onClick={onClose} className="flex-1 py-3 rounded-xl glass text-white text-sm">{t('cancel')}</button>
           <button
             onClick={() => onSave(form)}
-            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold"
+            className="flex-1 py-3 rounded-xl btn-gold text-white text-sm font-semibold"
           >
             {t('save')}
           </button>
@@ -264,7 +264,7 @@ function Field({ label, value, onChange, type = 'text' }: { label: string; value
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+        className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
       />
     </div>
   )

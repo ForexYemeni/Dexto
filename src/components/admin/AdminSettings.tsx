@@ -114,7 +114,7 @@ export function AdminSettings() {
   }
 
   if (loading || !settings) {
-    return <div className="h-96 glass rounded-2xl animate-pulse" />
+    return <div className="h-96 lux-card premium-card rounded-2xl animate-pulse" />
   }
 
   const update = (key: string, value: any) => {
@@ -131,7 +131,7 @@ export function AdminSettings() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
+          className="px-4 py-2 rounded-xl btn-gold text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {t('saveSettings')}
@@ -151,7 +151,7 @@ export function AdminSettings() {
           <select
             value={settings.defaultLanguage}
             onChange={(e) => update('defaultLanguage', e.target.value)}
-            className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm"
+            className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm"
           >
             <option value="ar" className="bg-slate-900">العربية</option>
             <option value="en" className="bg-slate-900">English</option>
@@ -175,7 +175,7 @@ export function AdminSettings() {
                 const mins = settings.miningStartTime ? settings.miningStartTime.split(':')[1] || '00' : '00'
                 update('miningStartTime', hours ? `${hours}:${mins}` : '')
               }}
-              className="bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+              className="bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
             >
               <option value="" className="bg-slate-900">{locale === 'ar' ? 'فوري (بدون انتظار)' : 'Immediate (no wait)'}</option>
               {Array.from({ length: 24 }, (_, i) => (
@@ -191,7 +191,7 @@ export function AdminSettings() {
                 update('miningStartTime', `${hours}:${e.target.value}`)
               }}
               disabled={!settings.miningStartTime}
-              className="bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50 disabled:opacity-30"
+              className="bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15 disabled:opacity-30"
             >
               {['00', '15', '30', '45'].map((m) => (
                 <option key={m} value={m} className="bg-slate-900">{m}</option>
@@ -232,7 +232,7 @@ export function AdminSettings() {
                 type="number"
                 value={(settings.firstDepositBonus || 0).toString()}
                 onChange={(e) => update('firstDepositBonus', Number(e.target.value))}
-                className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-white text-sm"
+                className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-lg py-2 px-3 text-white text-sm"
               />
             </div>
             <div>
@@ -242,7 +242,7 @@ export function AdminSettings() {
               <select
                 value={settings.firstDepositBonusType || 'percent'}
                 onChange={(e) => update('firstDepositBonusType', e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-white text-sm"
+                className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-lg py-2 px-3 text-white text-sm"
               >
                 <option value="percent" className="bg-slate-900">{locale === 'ar' ? 'نسبة %' : 'Percent %'}</option>
                 <option value="fixed" className="bg-slate-900">{locale === 'ar' ? 'ثابت USDT' : 'Fixed USDT'}</option>
@@ -264,7 +264,7 @@ export function AdminSettings() {
           <select
             value={settings.withdrawalFeeType}
             onChange={(e) => update('withdrawalFeeType', e.target.value)}
-            className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm"
+            className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm"
           >
             <option value="percent" className="bg-slate-900">{locale === 'ar' ? 'نسبة مئوية %' : 'Percent (%)'}</option>
             <option value="fixed" className="bg-slate-900">{locale === 'ar' ? 'مبلغ ثابت' : 'Fixed amount'}</option>
@@ -331,7 +331,7 @@ export function AdminSettings() {
             value={(settings.minReferralsForWithdrawal ?? 3).toString()}
             onChange={(e) => update('minReferralsForWithdrawal', Math.max(1, Number(e.target.value)))}
             disabled={!settings.enableReferralGate}
-            className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50 disabled:opacity-50"
+            className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15 disabled:opacity-50"
           />
           <p className="text-[10px] text-white/40 mt-1">
             {locale === 'ar' ? 'مثال: 3 = يجب على المستخدم دعوة 3 أصدقاء على الأقل للسماح بالسحب' : 'Example: 3 = user must invite at least 3 friends to withdraw'}
@@ -348,7 +348,7 @@ export function AdminSettings() {
             value={settings.referralGateMode ?? 'block'}
             onChange={(e) => update('referralGateMode', e.target.value)}
             disabled={!settings.enableReferralGate}
-            className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50 disabled:opacity-50"
+            className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15 disabled:opacity-50"
           >
             <option value="block" className="bg-slate-900">{t('referralGateModeBlock')} 🚫</option>
             <option value="delay" className="bg-slate-900">{t('referralGateModeDelay')} ⏳</option>
@@ -373,7 +373,7 @@ export function AdminSettings() {
             value={(settings.referralGateDelayHours ?? 24).toString()}
             onChange={(e) => update('referralGateDelayHours', Math.max(1, Number(e.target.value)))}
             disabled={!settings.enableReferralGate || settings.referralGateMode !== 'delay'}
-            className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50 disabled:opacity-50"
+            className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15 disabled:opacity-50"
           />
           <p className="text-[10px] text-white/40 mt-1">
             {locale === 'ar' ? 'عدد ساعات تعليق الطلب قبل الإفراج عنه' : 'Number of hours to hold the withdrawal before releasing it'}
@@ -392,7 +392,7 @@ export function AdminSettings() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass rounded-2xl p-6 border border-red-500/20"
+        className="lux-card rounded-2xl p-6 shadow-[inset_0_0_0_1px_rgba(229,83,75,0.25),0_24px_48px_-24px_rgba(0,0,0,0.5)]"
       >
         <div className="flex items-center gap-2 mb-1">
           <ShieldAlert className="w-5 h-5 text-red-400" />
@@ -433,7 +433,7 @@ export function AdminSettings() {
               value={credForm.newPhone}
               onChange={(e) => setCredForm({ ...credForm, newPhone: e.target.value })}
               placeholder={locale === 'ar' ? 'الرقم الجديد (اتركه فارغاً لعدم التغيير)' : 'New phone (leave empty to keep current)'}
-              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+              className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
             />
             <p className="text-[10px] text-white/40 mt-1">
               {locale === 'ar' ? '6-15 رقماً (بدون مسافات أو +)' : '6-15 digits (no spaces or +)'}
@@ -451,7 +451,7 @@ export function AdminSettings() {
               value={credForm.newPassword}
               onChange={(e) => setCredForm({ ...credForm, newPassword: e.target.value })}
               placeholder={locale === 'ar' ? 'كلمة المرور الجديدة (اتركها فارغة لعدم التغيير)' : 'New password (leave empty to keep current)'}
-              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+              className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
             />
             <p className="text-[10px] text-white/40 mt-1">
               {locale === 'ar' ? '6 أحرف على الأقل' : 'Minimum 6 characters'}
@@ -532,7 +532,7 @@ export function AdminSettings() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="px-8 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold flex items-center gap-2 disabled:opacity-50"
+          className="px-8 py-3 rounded-xl btn-gold text-white font-semibold flex items-center gap-2 disabled:opacity-50"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {t('saveSettings')}
@@ -547,7 +547,7 @@ function SettingsSection({ title, children }: { title: string; children: React.R
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass rounded-2xl p-6"
+      className="lux-card premium-card rounded-2xl p-6"
     >
       <h3 className="text-base font-semibold text-white mb-4">{title}</h3>
       <div className="space-y-3">{children}</div>
@@ -564,14 +564,14 @@ function SettingField({ label, value, onChange, type = 'text', textarea = false 
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={5}
-          className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm resize-none focus:outline-none focus:border-blue-500/50"
+          className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm resize-none focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
         />
       ) : (
         <input
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={`w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50 ${type === 'color' ? 'h-12 p-1' : ''}`}
+          className={`w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15 ${type === 'color' ? 'h-12 p-1' : ''}`}
         />
       )}
     </div>

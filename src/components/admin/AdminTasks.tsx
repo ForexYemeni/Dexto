@@ -100,7 +100,7 @@ export function AdminTasks() {
         </h2>
         <button
           onClick={() => { setEditing(null); setShowModal(true) }}
-          className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold flex items-center gap-2 hover:scale-105 transition-transform"
+          className="px-4 py-2 rounded-xl btn-gold text-white text-sm font-semibold flex items-center gap-2 hover:scale-105 transition-transform"
         >
           <Plus className="w-4 h-4" />
           {locale === 'ar' ? 'إضافة مهمة' : 'Add Task'}
@@ -109,9 +109,9 @@ export function AdminTasks() {
 
       {/* Tasks grid */}
       {loading ? (
-        <div className="h-64 glass rounded-2xl animate-pulse" />
+        <div className="h-64 lux-card premium-card rounded-2xl animate-pulse" />
       ) : tasks.length === 0 ? (
-        <div className="glass rounded-2xl p-12 text-center">
+        <div className="lux-card premium-card rounded-2xl p-12 text-center">
           <CheckSquare className="w-12 h-12 mx-auto text-white/10 mb-3" />
           <p className="text-sm text-white/40">{locale === 'ar' ? 'لا توجد مهام' : 'No tasks'}</p>
         </div>
@@ -122,12 +122,12 @@ export function AdminTasks() {
               key={task.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass rounded-2xl p-5 relative overflow-hidden"
+              className="lux-card premium-card rounded-2xl p-5 relative overflow-hidden"
             >
               <div className="relative">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E9CE7A] to-[#A97E22] flex items-center justify-center text-white">
                       {taskIcons[task.type] || <Gift className="w-5 h-5" />}
                     </div>
                     <div>
@@ -220,7 +220,7 @@ function TaskModal({ task, onClose, onSave }: { task: any | null; onClose: () =>
         animate={{ scale: 1 }}
         exit={{ scale: 0.9 }}
         onClick={(e) => e.stopPropagation()}
-        className="glass-strong rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scroll"
+        className="lux-card rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scroll"
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold text-white">{task ? (locale === 'ar' ? 'تعديل مهمة' : 'Edit Task') : (locale === 'ar' ? 'إضافة مهمة' : 'Add Task')}</h3>
@@ -239,7 +239,7 @@ function TaskModal({ task, onClose, onSave }: { task: any | null; onClose: () =>
             <select
               value={form.type}
               onChange={(e) => setForm({ ...form, type: e.target.value })}
-              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm"
+              className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm"
             >
               <option value="daily_login" className="bg-slate-900">Daily Login</option>
               <option value="share_link" className="bg-slate-900">Share Link</option>
@@ -254,7 +254,7 @@ function TaskModal({ task, onClose, onSave }: { task: any | null; onClose: () =>
             <select
               value={form.isActive ? 'true' : 'false'}
               onChange={(e) => setForm({ ...form, isActive: e.target.value === 'true' })}
-              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm"
+              className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm"
             >
               <option value="true" className="bg-slate-900">{t('active')}</option>
               <option value="false" className="bg-slate-900">{t('inactive')}</option>
@@ -266,7 +266,7 @@ function TaskModal({ task, onClose, onSave }: { task: any | null; onClose: () =>
           <button onClick={onClose} className="flex-1 py-3 rounded-xl glass text-white text-sm">{t('cancel')}</button>
           <button
             onClick={() => onSave(form)}
-            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold"
+            className="flex-1 py-3 rounded-xl btn-gold text-white text-sm font-semibold"
           >
             {t('save')}
           </button>
@@ -284,7 +284,7 @@ function Field({ label, value, onChange, type = 'text' }: { label: string; value
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+        className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
       />
     </div>
   )

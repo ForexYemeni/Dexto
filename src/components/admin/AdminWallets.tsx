@@ -76,7 +76,7 @@ export function AdminWallets() {
         <h2 className="text-lg font-bold text-white">{t('networks')}</h2>
         <button
           onClick={() => { setEditing(null); setForm({ network: '', networkAr: '', address: '', isActive: true }); setShowModal(true) }}
-          className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold flex items-center gap-2"
+          className="px-4 py-2 rounded-xl btn-gold text-white text-sm font-semibold flex items-center gap-2"
         >
           <Plus className="w-4 h-4" />
           {t('addNetwork')}
@@ -84,7 +84,7 @@ export function AdminWallets() {
       </div>
 
       {loading ? (
-        <div className="h-64 glass rounded-2xl animate-pulse" />
+        <div className="h-64 lux-card premium-card rounded-2xl animate-pulse" />
       ) : (
         <div className="grid md:grid-cols-2 gap-3">
           {wallets.map((w) => (
@@ -92,11 +92,11 @@ export function AdminWallets() {
               key={w.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass rounded-2xl p-4"
+              className="lux-card premium-card rounded-2xl p-4"
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E9CE7A] to-[#A97E22] flex items-center justify-center text-white">
                     <Wallet className="w-5 h-5" />
                   </div>
                   <div>
@@ -165,7 +165,7 @@ export function AdminWallets() {
               animate={{ scale: 1 }}
               exit={{ scale: 0.9 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-strong rounded-2xl p-6 w-full max-w-md"
+              className="lux-card rounded-2xl p-6 w-full max-w-md"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-white">{editing ? t('edit') : t('addNetwork')}</h3>
@@ -174,15 +174,15 @@ export function AdminWallets() {
               <div className="space-y-3">
                 <div>
                   <label className="text-xs text-white/60 mb-1.5 block">{locale === 'ar' ? 'اسم الشبكة (إنجليزي)' : 'Network Name (English)'}</label>
-                  <input value={form.network} onChange={(e) => setForm({ ...form, network: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm" />
+                  <input value={form.network} onChange={(e) => setForm({ ...form, network: e.target.value })} className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm" />
                 </div>
                 <div>
                   <label className="text-xs text-white/60 mb-1.5 block">{locale === 'ar' ? 'اسم الشبكة (عربي)' : 'Network Name (Arabic)'}</label>
-                  <input value={form.networkAr} onChange={(e) => setForm({ ...form, networkAr: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm" />
+                  <input value={form.networkAr} onChange={(e) => setForm({ ...form, networkAr: e.target.value })} className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm" />
                 </div>
                 <div>
                   <label className="text-xs text-white/60 mb-1.5 block">{t('walletAddress')}</label>
-                  <textarea value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} rows={3} className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white text-sm font-mono" />
+                  <textarea value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} rows={3} className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-2.5 px-4 text-white text-sm font-mono" />
                 </div>
                 <label className="flex items-center gap-2 text-white text-sm">
                   <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
@@ -191,7 +191,7 @@ export function AdminWallets() {
               </div>
               <button
                 onClick={handleSave}
-                className="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold"
+                className="w-full mt-4 py-3 rounded-xl btn-gold text-white font-semibold"
               >
                 {t('save')}
               </button>
