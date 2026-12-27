@@ -97,9 +97,13 @@ export const useUIStore = create<UIState>()(
       adminSubView: 'dashboard',
       sidebarOpen: false,
       setLocale: (locale) => set({ locale }),
-      setTheme: (theme) => set({ theme }),
+      // Dark-only luxury identity: the design system (onyx glass + gold)
+      // is built for dark surfaces; the light palette rendered white text
+      // on ivory and was unreadable. Theme is coerced to 'dark' everywhere
+      // (for users who previously persisted 'light').
+      setTheme: () => set({ theme: 'dark' }),
       toggleLocale: () => set((s) => ({ locale: s.locale === 'ar' ? 'en' : 'ar' })),
-      toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+      toggleTheme: () => set({ theme: 'dark' }),
       setView: (view) => set({ view, sidebarOpen: false }),
       setAdminSubView: (adminSubView) => set({ adminSubView }),
       setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),

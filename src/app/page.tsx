@@ -33,17 +33,17 @@ import { PWAInstallCard } from '@/components/PWAInstallCard'
 export default function Home() {
   const { isRTL, locale } = useI18n()
   const { isAuthenticated, user } = useAuthStore()
-  const { view, theme } = useUIStore()
+  const { view } = useUIStore()
   const [authChecked, setAuthChecked] = useState(false)
 
-  // Apply theme to document
+  // Dark-only luxury theme: always apply .dark and coerce any persisted
+  // 'light' preference (the store also coerces setTheme to 'dark').
   useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
+    document.documentElement.classList.add('dark')
+    if (useUIStore.getState().theme !== 'dark') {
+      useUIStore.getState().setTheme('dark')
     }
-  }, [theme])
+  }, [])
 
   // Apply direction
   useEffect(() => {
@@ -61,7 +61,7 @@ export default function Home() {
           if (data.user) {
             useAuthStore.getState().setUser(data.user)
             useUIStore.getState().setLocale(data.user.language || 'ar')
-            useUIStore.getState().setTheme(data.user.theme || 'dark')
+            useUIStore.getState().setTheme('dark') // dark-only luxury identity
             // Set initial view based on role
             if (useUIStore.getState().view === 'login') {
               useUIStore.getState().setView(data.user.role === 'admin' ? 'admin' : 'dashboard')

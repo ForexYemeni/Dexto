@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useAuthStore, useUIStore } from '@/lib/store'
 import { useI18n } from '@/hooks/use-i18n'
 import { motion } from 'framer-motion'
-import { Eye, EyeOff, Phone, Lock, User, Gift, ShieldCheck, Sparkles, TrendingUp, Globe, Moon, Sun, ArrowRight, ArrowLeft, CheckCircle2, Loader2, Bitcoin } from 'lucide-react'
+import { Eye, EyeOff, Phone, Lock, User, Gift, ShieldCheck, Sparkles, TrendingUp, Globe, ArrowRight, ArrowLeft, CheckCircle2, Loader2, Bitcoin } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { Field } from '@/components/shared/Field'
 
@@ -24,8 +24,7 @@ function toEnglishDigitsClient(input: string): string {
 
 export default function AuthPage() {
   const { t, locale, toggleLocale, isRTL } = useI18n()
-  const theme = useUIStore((s) => s.theme)
-  const toggleTheme = useUIStore((s) => s.toggleTheme)
+  // (Dark-only luxury theme — no theme toggle; see store.ts)
   const setView = useUIStore((s) => s.setView)
   const setUser = useAuthStore((s) => s.setUser)
   const { toast } = useToast()
@@ -288,13 +287,6 @@ export default function AuthPage() {
           aria-label="Toggle language"
         >
           <Globe className="w-5 h-5 text-white" />
-        </button>
-        <button
-          onClick={toggleTheme}
-          className="glass rounded-full p-3 hover:bg-white/10 transition-colors"
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun className="w-5 h-5 text-white" /> : <Moon className="w-5 h-5 text-white" />}
         </button>
       </div>
 

@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Pickaxe, ArrowDownToLine, ArrowUpFromLine,
   Wallet, Users, CheckSquare, Bell, LifeBuoy, HelpCircle,
   FileText, ShieldCheck, LogOut, X, Bitcoin, Globe,
-  Moon, Sun, User, Settings as SettingsIcon, DollarSign,
+  User, Settings as SettingsIcon, DollarSign,
   Activity,
 } from 'lucide-react'
 import { formatCurrency } from '@/lib/time-utils'
@@ -25,8 +25,7 @@ export function Sidebar() {
   const { view, setView, sidebarOpen, setSidebarOpen } = useUIStore()
   const { user } = useAuthStore()
   const { unreadCount, setNotifications } = useNotificationStore()
-  const theme = useUIStore((s) => s.theme)
-  const toggleTheme = useUIStore((s) => s.toggleTheme)
+  // (Dark-only luxury theme — no theme toggle; see store.ts)
   const logout = useAuthStore((s) => s.logout)
 
   // Auto-poll notifications every 15 seconds
@@ -201,13 +200,6 @@ export function Sidebar() {
             >
               <Globe className="w-4 h-4" />
               {locale === 'ar' ? 'EN' : 'ع'}
-            </button>
-            <button
-              onClick={toggleTheme}
-              className="flex-1 glass rounded-xl py-2.5 px-3 flex items-center justify-center gap-2 text-xs text-white/80 hover:bg-white/10 transition-colors"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              {theme === 'dark' ? (locale === 'ar' ? 'فاتح' : 'Light') : (locale === 'ar' ? 'داكن' : 'Dark')}
             </button>
           </div>
           <button

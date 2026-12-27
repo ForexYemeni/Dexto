@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '@/hooks/use-i18n'
 import { motion } from 'framer-motion'
 import {
-  HelpCircle, FileText, ShieldCheck, User, Globe, Moon, Sun,
+  HelpCircle, FileText, ShieldCheck, User, Globe,
   Mail, Phone, Lock, Loader2, Check,
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
-import { useUIStore, useAuthStore } from '@/lib/store'
+import { useAuthStore } from '@/lib/store'
 
 interface Settings {
   faqContent: string
@@ -169,8 +169,7 @@ export function LegalView({ type }: { type: 'faq' | 'terms' | 'privacy' }) {
 export function ProfileView() {
   const { t, locale, setLocale, isRTL } = useI18n()
   const { user, updateUser } = useAuthStore()
-  const theme = useUIStore((s) => s.theme)
-  const setTheme = useUIStore((s) => s.setTheme)
+  // (Dark-only luxury theme — theme picker removed; see store.ts)
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({
@@ -178,7 +177,6 @@ export function ProfileView() {
     email: user?.email || '',
     phone: '',
     language: locale,
-    theme,
   })
   const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '' })
   const [pwLoading, setPwLoading] = useState(false)
@@ -194,7 +192,6 @@ export function ProfileView() {
             email: data.user.email || '',
             phone: data.user.phone || '',
             language: data.user.language || 'ar',
-            theme: data.user.theme || 'dark',
           })
         }
       })
@@ -204,7 +201,6 @@ export function ProfileView() {
     setLoading(true)
     try {
       setLocale(form.language as any)
-      setTheme(form.theme as any)
       updateUser({
         name: form.name,
         language: form.language as any,
@@ -355,35 +351,6 @@ export function ProfileView() {
                 >
                   <Globe className="w-4 h-4" />
                   English
-                </button>
-              </div>
-            </div>
-
-            {/* Theme */}
-            <div>
-              <label className="text-xs text-white/60 mb-1.5 block">{t('theme')}</label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => setForm({ ...form, theme: 'dark' })}
-                  className={`py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 ${
-                    form.theme === 'dark'
-                      ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white'
-                      : 'glass text-white/60'
-                  }`}
-                >
-                  <Moon className="w-4 h-4" />
-                  {t('darkMode')}
-                </button>
-                <button
-                  onClick={() => setForm({ ...form, theme: 'light' })}
-                  className={`py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 ${
-                    form.theme === 'light'
-                      ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white'
-                      : 'glass text-white/60'
-                  }`}
-                >
-                  <Sun className="w-4 h-4" />
-                  {t('lightMode')}
                 </button>
               </div>
             </div>
