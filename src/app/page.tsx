@@ -83,8 +83,8 @@ export default function Home() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-blue-950 to-purple-950">
-        <div className="w-16 h-16 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-[#070605]">
+        <div className="w-16 h-16 border-4 border-[#D4AF37]/25 border-t-[#D4AF37] rounded-full animate-spin" />
       </div>
     )
   }
@@ -143,9 +143,9 @@ export default function Home() {
 
   return (
     <>
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white">
+      <div className="min-h-screen text-foreground">
         {/* Background mesh */}
-        <div className="fixed inset-0 gradient-mesh opacity-30 pointer-events-none" />
+        <div className="fixed inset-0 gradient-mesh opacity-40 pointer-events-none" />
 
         <div className="relative flex">
           <Sidebar />
