@@ -359,7 +359,7 @@ export function AdminAdmins() {
   }
 
   if (loading) {
-    return <div className="h-64 glass rounded-2xl animate-pulse" />
+    return <div className="h-64 lux-card premium-card rounded-2xl animate-pulse" />
   }
 
   return (
@@ -379,7 +379,7 @@ export function AdminAdmins() {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold flex items-center gap-2 hover:scale-[1.02] transition-transform"
+          className="px-4 py-2 rounded-xl btn-gold text-white text-sm font-semibold flex items-center gap-2 hover:scale-[1.02] transition-transform"
         >
           <UserPlus className="w-4 h-4" />
           {t('addAdmin')}
@@ -395,7 +395,7 @@ export function AdminAdmins() {
               key={admin.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`glass rounded-2xl p-5 relative overflow-hidden ${
+              className={`lux-card premium-card rounded-2xl p-5 relative overflow-hidden ${
                 isPrimary ? 'border-2 border-amber-500/40' : 'border border-white/10'
               }`}
             >
@@ -539,7 +539,7 @@ export function AdminAdmins() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-strong rounded-3xl p-6 w-full max-w-md"
+              className="lux-card rounded-3xl p-6 w-full max-w-md"
             >
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -559,7 +559,7 @@ export function AdminAdmins() {
                     value={createForm.name}
                     onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
                     placeholder={locale === 'ar' ? 'اسم المدير' : 'Admin name'}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+                    className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
                   />
                 </div>
                 <div>
@@ -572,7 +572,7 @@ export function AdminAdmins() {
                     value={createForm.phone}
                     onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })}
                     placeholder="773178684"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-white text-sm font-mono focus:outline-none focus:border-blue-500/50"
+                    className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-3 px-4 text-white text-sm font-mono focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
                   />
                   <p className="text-[10px] text-white/40 mt-1">
                     {locale === 'ar' ? '6-15 رقماً (بدون مسافات أو +)' : '6-15 digits (no spaces or +)'}
@@ -588,7 +588,7 @@ export function AdminAdmins() {
                     value={createForm.password}
                     onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
                     placeholder={locale === 'ar' ? 'كلمة المرور (6 أحرف على الأقل)' : 'Password (min 6 chars)'}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:border-blue-500/50"
+                    className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 focus:ring-4 focus:ring-[#D4AF37]/15"
                   />
                 </div>
 
@@ -631,7 +631,7 @@ export function AdminAdmins() {
                               key={tab.key}
                               className={`flex items-center gap-1.5 text-[11px] p-2 rounded-lg cursor-pointer border transition-all ${
                                 checked
-                                  ? 'bg-blue-500/10 border-blue-500/40 text-white'
+                                  ? 'bg-[#D4AF37]/15 border-[#D4AF37]/50 text-white shadow-[0_0_14px_rgba(212,175,55,0.25)]'
                                   : 'bg-white/5 border-white/10 text-white/60 hover:bg-white/10'
                               }`}
                             >
@@ -677,7 +677,7 @@ export function AdminAdmins() {
                   <button
                     onClick={handleCreate}
                     disabled={creating}
-                    className="flex-1 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 py-3 rounded-xl btn-gold text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                     {t('createAdmin')}
@@ -704,7 +704,7 @@ export function AdminAdmins() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-strong rounded-3xl p-6 w-full max-w-md"
+              className="lux-card rounded-3xl p-6 w-full max-w-md"
             >
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -732,7 +732,7 @@ export function AdminAdmins() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder={locale === 'ar' ? 'كلمة المرور الجديدة' : 'New password'}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:border-amber-500/50"
+                    className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/20 rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:border-amber-500/50"
                   />
                 </div>
 
@@ -773,7 +773,7 @@ export function AdminAdmins() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-strong rounded-3xl p-6 w-full max-w-md"
+              className="lux-card rounded-3xl p-6 w-full max-w-md"
             >
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -826,7 +826,7 @@ export function AdminAdmins() {
                             key={tab.key}
                             className={`flex items-center gap-1.5 text-[11px] p-2 rounded-lg cursor-pointer border transition-all ${
                               checked
-                                ? 'bg-blue-500/10 border-blue-500/40 text-white'
+                                ? 'bg-[#D4AF37]/15 border-[#D4AF37]/50 text-white shadow-[0_0_14px_rgba(212,175,55,0.25)]'
                                 : 'bg-white/5 border-white/10 text-white/60 hover:bg-white/10'
                             }`}
                           >
@@ -871,7 +871,7 @@ export function AdminAdmins() {
                   <button
                     onClick={handleUpdateTabs}
                     disabled={updatingTabs}
-                    className="flex-1 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 py-3 rounded-xl btn-gold text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {updatingTabs ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
                     {locale === 'ar' ? 'حفظ الصلاحيات' : 'Save Permissions'}

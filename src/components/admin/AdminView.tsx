@@ -7,7 +7,7 @@ import { motion } from 'framer-motion'
 import {
   LayoutDashboard, Users, Pickaxe, ArrowDownToLine, ArrowUpFromLine,
   Settings, Wallet, LifeBuoy, ShieldCheck, Activity, ChevronRight,
-  ChevronLeft, TrendingUp, DollarSign, AlertCircle, ShieldAlert,
+  ChevronLeft, TrendingUp, DollarSign, AlertCircle, ShieldAlert, Sparkles,
 } from 'lucide-react'
 import { AdminDashboard } from './AdminDashboard'
 import { AdminUsers } from './AdminUsers'
@@ -43,7 +43,7 @@ class AdminErrorBoundary extends Component<
     if (this.state.hasError) {
       const ar = this.props.locale === 'ar'
       return (
-        <div className="glass rounded-2xl p-8 text-center">
+        <div className="lux-card premium-card rounded-2xl p-8 text-center">
           <AlertCircle className="w-12 h-12 mx-auto text-amber-400 mb-3" />
           <h3 className="text-lg font-bold text-white mb-2">
             {ar ? 'تعذر تحميل هذا القسم' : 'Failed to load this section'}
@@ -53,7 +53,7 @@ class AdminErrorBoundary extends Component<
           </p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold"
+            className="px-4 py-2 rounded-xl btn-gold text-white text-sm font-semibold"
           >
             {ar ? 'إعادة المحاولة' : 'Retry'}
           </button>
@@ -110,8 +110,31 @@ export function AdminView() {
 
   return (
     <div className="space-y-4" dir={isRTL ? 'rtl' : 'ltr'}>
+      {/* Luxury admin header */}
+      <div className="flex items-center gap-3 px-1">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F3E29F] via-[#D4AF37] to-[#8A641B] glow-gold ring-1 ring-white/25 flex items-center justify-center text-[#221A08] shrink-0">
+          <ShieldCheck className="w-5 h-5" />
+        </div>
+        <div className="shrink-0">
+          <h2 className="text-base font-bold text-white leading-tight">
+            {locale === 'ar' ? 'لوحة الإدارة' : 'Admin Console'}
+          </h2>
+          <p className="text-[11px] text-[#A79B83] leading-tight mt-0.5">
+            {user?.name}
+            {isPrimaryAdmin ? (locale === 'ar' ? ' • صلاحيات كاملة' : ' • Full access') : (locale === 'ar' ? ' • مدير فرعي' : ' • Sub-admin')}
+          </p>
+        </div>
+        <div className="lux-ornament flex-1 mx-2 hidden sm:flex">
+          <span className="lux-diamond" />
+        </div>
+        <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-widest text-[#E9CE7A] border border-[#D4AF37]/30 bg-[#D4AF37]/10 rounded-full px-3 py-1.5 uppercase shrink-0">
+          <Sparkles className="w-3 h-3" />
+          DEXTO
+        </span>
+      </div>
+
       {/* Admin nav tabs — wraps on multiple lines so all tabs are always visible */}
-      <div className="glass-strong rounded-2xl p-2">
+      <div className="lux-card rounded-2xl p-2">
         <div className="flex flex-wrap gap-1.5">
           {nav.map((item) => (
             <button
@@ -119,8 +142,8 @@ export function AdminView() {
               onClick={() => setSection(item.key)}
               className={`px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 ${
                 section === item.key
-                  ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg'
-                  : 'text-white/60 hover:bg-white/5'
+                  ? 'btn-gold text-white shadow-lg'
+                  : 'text-[#A79B83] hover:bg-[#D4AF37]/10 hover:text-[#E9CE7A]'
               }`}
             >
               {item.icon}

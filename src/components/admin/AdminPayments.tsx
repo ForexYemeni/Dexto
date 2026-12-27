@@ -67,7 +67,7 @@ export function AdminPayments() {
         <button
           onClick={() => setTab('deposits')}
           className={`flex-1 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 ${
-            tab === 'deposits' ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white' : 'glass text-white/60'
+            tab === 'deposits' ? 'btn-gold' : 'glass text-[#A79B83] hover:text-[#E9CE7A]'
           }`}
         >
           <ArrowDownToLine className="w-4 h-4" />
@@ -76,7 +76,7 @@ export function AdminPayments() {
         <button
           onClick={() => setTab('withdrawals')}
           className={`flex-1 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 ${
-            tab === 'withdrawals' ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white' : 'glass text-white/60'
+            tab === 'withdrawals' ? 'bg-gradient-to-r from-[#C97B2E] to-[#8A4B12] text-white shadow-[0_10px_28px_-12px_rgba(201,123,46,0.65)]' : 'glass text-[#A79B83] hover:text-[#E9CE7A]'
           }`}
         >
           <ArrowUpFromLine className="w-4 h-4" />
@@ -91,7 +91,7 @@ export function AdminPayments() {
             key={s}
             onClick={() => setStatusFilter(s)}
             className={`px-3 py-1.5 rounded-lg text-xs ${
-              statusFilter === s ? 'bg-blue-500 text-white' : 'glass text-white/60'
+              statusFilter === s ? 'bg-gradient-to-r from-[#E9CE7A] to-[#B08D2E] text-[#221A08] font-semibold shadow-[0_6px_18px_-6px_rgba(212,175,55,0.65)]' : 'glass text-[#A79B83] hover:text-[#E9CE7A]'
             }`}
           >
             {s === 'all' ? t('all') : s === 'pending' ? t('pending') : s === 'completed' ? t('completed') : t('rejected')}
@@ -100,11 +100,11 @@ export function AdminPayments() {
       </div>
 
       {/* Table */}
-      <div className="glass rounded-2xl overflow-hidden">
+      <div className="lux-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-white/60 text-xs">
+              <tr className="border-b border-[#D4AF37]/15 bg-[#D4AF37]/[0.04] text-[#A79B83] text-xs">
                 <th className="p-3 text-start font-medium">{t('name')}</th>
                 <th className="p-3 text-start font-medium">{t('network')}</th>
                 <th className="p-3 text-start font-medium">{t('amount')}</th>
@@ -125,7 +125,7 @@ export function AdminPayments() {
                 <tr><td colSpan={tab === 'withdrawals' ? 6 : 6} className="p-8 text-center text-white/40">{t('noData')}</td></tr>
               ) : (
                 items.map((item) => (
-                  <tr key={item.id} className="border-b border-white/5 hover:bg-white/5">
+                  <tr key={item.id} className="border-b border-white/5 hover:bg-[#D4AF37]/[0.05]">
                     <td className="p-3">
                       <p className="text-xs font-medium text-white">{item.userName}</p>
                       <p className="text-[10px] text-white/40">{item.userEmail}</p>
